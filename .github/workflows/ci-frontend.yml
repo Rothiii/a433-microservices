@@ -1,0 +1,59 @@
+# Workflow CI frontend Karsa Jobs UI.
+# Tujuan: lint Dockerfile (hadolint), lalu build dan push
+# image ke GitHub Container Registry (GHCR).
+name: CI Frontend Karsa Jobs UI
+
+# Workflow berjalan setiap push ke branch karsajobs-ui.
+on:
+  push:
+    branches:
+      - karsajobs-ui
+  pull_request:
+    branches:
+      - karsajobs-ui
+
+# Izin workflows: packages write agar image bisa di-push ke GHCR.
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  lint-dockerfile:
+    name: lint-dockerfile
+    runs-on: ubuntu-latest
+    steps:
+      # Ambil source code repository pada commit yang memicu workflow.
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      # Download binary hadolint versi terbaru ke direktori kerja.
+      - name: Install hadolint
+        run: |
+          wget -qO /tmp/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          chmod +x /tmp/hadolint
+      # Jalankan hadolint terhadap Dockerfile (gagal jika ada error).
+      - name: Lint Dockerfile
+        run: /tmp/hadolint Dockerfile
+
+  build-app-karsajobs-ui:
+    name: build-app-karsajobs-ui
+    needs:
+      - lint-dockerfile
+    runs-on: ubuntu-latest
+    steps:
+      # Ambil source code repository.
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      # Login ke GHCR memakai token bawaan workflow (packages: write).
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Build image frontend dan push ke GHCR.
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/rothiii/karsajobs-ui:latest
