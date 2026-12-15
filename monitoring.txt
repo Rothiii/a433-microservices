@@ -1,0 +1,30 @@
+NAME                                                            READY   STATUS    RESTARTS      AGE
+pod/kube-prometheus-stack-grafana-677b57db97-l5tvc              3/3     Running   6 (23m ago)   70d
+pod/kube-prometheus-stack-kube-state-metrics-78dc75b868-z2rtr   1/1     Running   4 (22m ago)   70d
+pod/kube-prometheus-stack-operator-7c5bf98766-b4k4x             1/1     Running   2 (23m ago)   70d
+pod/kube-prometheus-stack-prometheus-node-exporter-wf5kf        1/1     Running   2 (23m ago)   70d
+pod/prometheus-kube-prometheus-stack-prometheus-0               2/2     Running   4 (23m ago)   70d
+
+NAME                                                     TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                         AGE
+service/kube-prometheus-stack-grafana                    NodePort    10.106.4.145     <none>        80:30030/TCP                    70d
+service/kube-prometheus-stack-kube-state-metrics         ClusterIP   10.100.228.197   <none>        8080/TCP                        70d
+service/kube-prometheus-stack-operator                   ClusterIP   10.106.195.4     <none>        443/TCP                         70d
+service/kube-prometheus-stack-prometheus                 NodePort    10.108.126.92    <none>        9090:30090/TCP,8080:31774/TCP   70d
+service/kube-prometheus-stack-prometheus-node-exporter   ClusterIP   10.99.75.174     <none>        9100/TCP                        70d
+service/prometheus-operated                              ClusterIP   None             <none>        9090/TCP                        70d
+
+NAME                                                            DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+daemonset.apps/kube-prometheus-stack-prometheus-node-exporter   1         1         1       1            1           kubernetes.io/os=linux   70d
+
+NAME                                                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/kube-prometheus-stack-grafana              1/1     1            1           70d
+deployment.apps/kube-prometheus-stack-kube-state-metrics   1/1     1            1           70d
+deployment.apps/kube-prometheus-stack-operator             1/1     1            1           70d
+
+NAME                                                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/kube-prometheus-stack-grafana-677b57db97              1         1         1       70d
+replicaset.apps/kube-prometheus-stack-kube-state-metrics-78dc75b868   1         1         1       70d
+replicaset.apps/kube-prometheus-stack-operator-7c5bf98766             1         1         1       70d
+
+NAME                                                           READY   AGE
+statefulset.apps/prometheus-kube-prometheus-stack-prometheus   1/1     70d

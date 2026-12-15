@@ -1,0 +1,11 @@
+# GitHub Container Registry (GHCR) - Karsa Jobs
+# Backend image
+https://github.com/users/Rothiii/packages/container/package/karsajobs
+ghcr.io/rothiii/karsajobs:latest
+
+# Frontend image
+https://github.com/users/Rothiii/packages/container/package/karsajobs-ui
+ghcr.io/rothiii/karsajobs-ui:latest
+
+# Fork repository (source code, branch karsajobs & karsajobs-ui)
+https://github.com/Rothiii/a433-microservices
