@@ -1,0 +1,58 @@
+# Workflow CI shipping-service: lint Dockerfile, build image, lalu push ke GHCR.
+name: CI shipping-service
+
+# Workflow berjalan setiap push ke branch utama service ini.
+on:
+  push:
+  workflow_dispatch:
+
+# Hak akses token default: hanya baca isi repo, push package diatur eksplisit per job.
+permissions:
+  contents: read
+
+jobs:
+  # Job pertama: lint Dockerfile dengan hadolint untuk menangkap kesalahan umum.
+  lint-dockerfile:
+    name: Lint Dockerfile
+    runs-on: ubuntu-latest
+    steps:
+      # Ambil source code repository ke runner.
+      - uses: actions/checkout@v4
+      # Periksa Dockerfile; kegagalan di sini menghentikan build.
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+
+  # Job kedua: build image dan push ke GitHub Container Registry.
+  build-and-push:
+    name: Build dan push image
+    # Build hanya berjalan bila job lint lolos.
+    needs: lint-dockerfile
+    runs-on: ubuntu-latest
+    # Izinkan token GITHUB_TOKEN menulis package ke GHCR.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # Ambil source code repository ke runner.
+      - uses: actions/checkout@v4
+      # Siapkan buildx (builder multi-platform bawaan Docker Desktop/BuildKit).
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      # Login ke registry GHCR memakai GITHUB_TOKEN otomatis.
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Build image dari Dockerfile dan langsung push ke GHCR.
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # Tag latest menunjuk build terbaru; branch main memakai image ini.
+          tags: ghcr.io/rothiii/ecommerce-433-shipping-service:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
