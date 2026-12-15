@@ -52,6 +52,8 @@ jobs:
         with:
           context: .
           push: true
+          # Bangun dua arsitektur: amd64 untuk cluster x86 dan arm64 untuk minikube di Mac Apple Silicon.
+          platforms: linux/amd64,linux/arm64
           # Tag latest menunjuk build terbaru; branch main memakai image ini.
           tags: ghcr.io/rothiii/ecommerce-433-shipping-service:latest
           cache-from: type=gha
