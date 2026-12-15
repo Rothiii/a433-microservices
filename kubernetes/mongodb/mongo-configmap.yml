@@ -1,0 +1,12 @@
+# ConfigMap berisi berkas konfigurasi MongoDB (mongo.conf).
+# Data diperlakukan sebagai FILE yang di-mount ke /config di dalam container.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongo-configmap
+  namespace: default
+data:
+  # Isi file mongo.conf: storage engine dengan dbPath /data/db.
+  mongo.conf: |
+    storage:
+      dbPath: /data/db

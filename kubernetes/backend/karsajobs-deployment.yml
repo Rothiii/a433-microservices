@@ -1,0 +1,47 @@
+# Deployment backend Karsa Jobs (API Go).
+# Image diambil dari GitHub Container Registry (ghcr.io).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karsajobs
+  namespace: default
+  labels:
+    app: karsajobs
+spec:
+  # 1 replika backend cukup untuk proyek lokal.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: karsajobs
+  template:
+    metadata:
+      labels:
+        app: karsajobs
+    spec:
+      containers:
+        - name: karsajobs
+          image: ghcr.io/rothiii/karsajobs:latest
+          # Selalu tarik image terbaru saat pod start.
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            # Port aplikasi backend (wajib 8080 sesuai ketentuan).
+            - name: APP_PORT
+              value: "8080"
+            # Host MongoDB = nama Service mongo-service di cluster.
+            - name: MONGO_HOST
+              value: mongo-service
+            # Username diambil dari Secret mongo-secret (key MONGO_ROOT_USERNAME).
+            - name: MONGO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: MONGO_ROOT_USERNAME
+            # Password diambil dari Secret mongo-secret (key MONGO_ROOT_PASSWORD).
+            - name: MONGO_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-secret
+                  key: MONGO_ROOT_PASSWORD

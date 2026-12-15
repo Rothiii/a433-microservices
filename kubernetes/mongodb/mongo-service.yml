@@ -1,0 +1,23 @@
+# Service MongoDB: ClusterIP (internal) agar hanya bisa diakses dari dalam cluster.
+# Nama service "mongo-service" dipakai backend sebagai MONGO_HOST.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-service
+  namespace: default
+  labels:
+    app: mongo
+spec:
+  # ClusterIP = expose hanya di dalam cluster (tidak ke luar).
+  type: ClusterIP
+  # Selector mencocokkan label pod MongoDB dari StatefulSet.
+  selector:
+    app: mongo
+  ports:
+    - name: mongo
+      # Port service yang dipakai backend (27017).
+      port: 27017
+      # Port container MongoDB.
+      targetPort: 27017
+      # Protokol TCP standar MongoDB.
+      protocol: TCP

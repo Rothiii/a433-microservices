@@ -1,0 +1,30 @@
+# Deployment frontend Karsa Jobs (Vue.js).
+# VUE_APP_BACKEND sudah ditanam saat build image (lihat .env di repo karsajobs-ui).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karsajobs-ui
+  namespace: default
+  labels:
+    app: karsajobs-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: karsajobs-ui
+  template:
+    metadata:
+      labels:
+        app: karsajobs-ui
+    spec:
+      containers:
+        - name: karsajobs-ui
+          image: ghcr.io/rothiii/karsajobs-ui:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            # Alamat backend yang dipanggil browser (Node IP:Node Port).
+            - name: VUE_APP_BACKEND
+              value: "http://192.168.49.2:30080"

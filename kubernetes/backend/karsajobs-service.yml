@@ -1,0 +1,23 @@
+# Service backend Karsa Jobs bertipe NodePort agar bisa diakses dari
+# luar cluster lewat Node IP + Node Port (dipakai frontend VUE_APP_BACKEND).
+apiVersion: v1
+kind: Service
+metadata:
+  name: karsajobs-service
+  namespace: default
+  labels:
+    app: karsajobs
+spec:
+  # NodePort: buka port statis di setiap node cluster.
+  type: NodePort
+  selector:
+    app: karsajobs
+  ports:
+    - name: http
+      # Port internal service.
+      port: 8080
+      # Port container backend.
+      targetPort: 8080
+      # Node Port custom (30080) agar mudah diingat & stabil.
+      nodePort: 30080
+      protocol: TCP

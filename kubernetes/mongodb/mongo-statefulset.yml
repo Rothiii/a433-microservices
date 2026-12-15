@@ -1,0 +1,59 @@
+# StatefulSet MongoDB: memberi nama pod stabil (mongo-0) + storage permanen.
+# StatefulSet dipilih (bukan Deployment) karena MongoDB menyimpan state di disk.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongo
+  namespace: default
+  labels:
+    app: mongo
+spec:
+  # Nama service yang menaungi pod-pod StatefulSet ini.
+  serviceName: mongo-service
+  # Jumlah replika: 1 node database.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+        - name: mongo
+          # Image resmi MongoDB.
+          image: mongo:6.0
+          ports:
+            - containerPort: 27017
+              name: mongo
+          env:
+            # Kredensial dibaca dari FILE yang di-mount dari Secret.
+            - name: MONGO_INITDB_ROOT_USERNAME_FILE
+              value: /etc/mongo-credentials/MONGO_ROOT_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD_FILE
+              value: /etc/mongo-credentials/MONGO_ROOT_PASSWORD
+          volumeMounts:
+            # PersistentVolume untuk data database (/data/db).
+            - name: mongo-data
+              mountPath: /data/db
+            # ConfigMap mongo.conf di-mount sebagai file di /config.
+            - name: mongo-config
+              mountPath: /config
+            # Secret kredensial di-mount sebagai file di /etc/mongo-credentials.
+            - name: mongo-credentials
+              mountPath: /etc/mongo-credentials
+              readOnly: true
+      volumes:
+        # Volume data: PVC yang terikat ke PV mongo-pv.
+        - name: mongo-data
+          persistentVolumeClaim:
+            claimName: mongo-pvc
+        # Volume config: seluruh isi ConfigMap jadi file mongo.conf.
+        - name: mongo-config
+          configMap:
+            name: mongo-configmap
+        # Volume kredensial: tiap key Secret jadi file terpisah.
+        - name: mongo-credentials
+          secret:
+            secretName: mongo-secret

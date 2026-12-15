@@ -1,0 +1,35 @@
+# PersistentVolume (PV) menyediakan storage fisik untuk data MongoDB.
+# hostPath dipakai karena minikube single-node (lokal).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mongo-pv
+  labels:
+    app: mongo
+spec:
+  # Kapasitas storage yang disediakan.
+  capacity:
+    storage: 1Gi
+  # Mode akses: hanya satu node yang boleh read-write.
+  accessModes:
+    - ReadWriteOnce
+  # StorageClass kosong = binding manual (tanpa dynamic provisioning).
+  storageClassName: ""
+  # hostPath: direktori di dalam node minikube.
+  hostPath:
+    path: /data/mongo
+    type: DirectoryOrCreate
+---
+# PersistentVolumeClaim (PVC) adalah "permintaan" storage yang dipakai StatefulSet.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi

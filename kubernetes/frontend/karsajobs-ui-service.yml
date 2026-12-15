@@ -1,0 +1,22 @@
+# Service frontend Karsa Jobs bertipe NodePort agar UI bisa dibuka
+# dari browser host lewat Node IP + Node Port.
+apiVersion: v1
+kind: Service
+metadata:
+  name: karsajobs-ui-service
+  namespace: default
+  labels:
+    app: karsajobs-ui
+spec:
+  type: NodePort
+  selector:
+    app: karsajobs-ui
+  ports:
+    - name: http
+      # Port internal service.
+      port: 8000
+      # Port container frontend (vue-cli-service serve --port 8000).
+      targetPort: 8000
+      # Node Port custom (30081) untuk akses UI.
+      nodePort: 30081
+      protocol: TCP
