@@ -1,0 +1,77 @@
+# Workflow CI backend Karsa Jobs.
+# Tujuan: lint Dockerfile (hadolint), unit test backend, lalu
+# build dan push image ke GitHub Container Registry (GHCR).
+name: CI Backend Karsa Jobs
+
+# Workflow berjalan setiap push ke branch karsajobs.
+on:
+  push:
+    branches:
+      - karsajobs
+  pull_request:
+    branches:
+      - karsajobs
+
+# Izin workflows: packages write agar image bisa di-push ke GHCR.
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  lint-dockerfile:
+    name: lint-dockerfile
+    runs-on: ubuntu-latest
+    steps:
+      # Ambil source code repository pada commit yang memicu workflow.
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      # Download binary hadolint versi terbaru ke direktori kerja.
+      - name: Install hadolint
+        run: |
+          wget -qO /tmp/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          chmod +x /tmp/hadolint
+      # Jalankan hadolint terhadap Dockerfile (gagal jika ada error).
+      - name: Lint Dockerfile
+        run: /tmp/hadolint Dockerfile
+
+  test-app:
+    name: test-app
+    runs-on: ubuntu-latest
+    steps:
+      # Ambil source code repository.
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      # Siapkan Go (versi sesuai go.mod).
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache-dependency-path: go.sum
+      # Jalankan unit test backend dalam mode short (tanpa MongoDB).
+      - name: Run backend unit tests
+        run: go test -v -short --count=1 $(go list ./...)
+
+  build-app-karsajobs:
+    name: build-app-karsajobs
+    needs:
+      - lint-dockerfile
+      - test-app
+    runs-on: ubuntu-latest
+    steps:
+      # Ambil source code repository.
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      # Login ke GHCR memakai token bawaan workflow (packages: write).
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Build image backend dan push ke GHCR.
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/rothiii/karsajobs:latest
